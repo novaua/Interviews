@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `duplines` — a .NET 10 CLI tool that detects copy-pasted (type-1 clone) blocks of
 lines within a single source file and reports them as text, JSON, or SARIF 2.1.0
 (consumable directly by GitHub Code Scanning, Azure DevOps, VS Code SARIF Viewer,
-ReSharper CLI). README.md (in Russian) has the full spec, algorithm write-up, and
-rationale — read it for detail beyond this file.
+ReSharper CLI). README.md has the full spec, algorithm write-up, and rationale —
+read it for detail beyond this file.
 
 ## Commands
 
@@ -19,8 +19,8 @@ dotnet run -- Program.cs --min-lines 5 -o clones.sarif
 dotnet publish -c Release -r win-x64 --self-contained false
 ```
 
-There is no test project in the solution currently — `CopyPasteDetector.slnx` has
-a single project (`CopyPasteDetector/CopyPasteDetector.csproj`).
+Tests live in `CopyDetectorTests/` (NUnit), referencing `CopyPasteDetector.csproj`
+directly. Run with `dotnet test`.
 
 Key CLI flags (see `Options.cs` for the authoritative list): `--min-lines`,
 `--max-lines`, `--keep-trivial`, `--ignore-indent`, `--ignore-case`, `--preview`,
@@ -67,7 +67,13 @@ Pipeline, one file → one report, wired together in `Program.cs`:
    block content (`CloneClass.Fingerprint`) as `partialFingerprints`, so a finding
    survives unrelated line shifts elsewhere in the file across CI runs.
 
-## Deliberate scope limits (see README "Что сознательно не сделано")
+## Language
+
+English only — comments, strings, and documentation, including error messages,
+CLI help text, report output, and README.md. New comments: keep them short, low
+verbosity — only explain non-obvious *why*, not *what*.
+
+## Deliberate scope limits (see README "What's deliberately not done")
 
 - **Single file only.** No cross-file detection. Extending to multi-file would
   mean concatenating files into one id array with a unique separator between

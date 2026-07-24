@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace DupLines.Reporting;
 
-/// <summary>Плоский JSON без обвязки SARIF — когда отчёт разбирает свой же скрипт.</summary>
+/// <summary>Flat JSON without SARIF's wrapping — for when the report is parsed by your own script.</summary>
 public sealed class JsonReportWriter : IReportWriter
 {
     public void Write(TextWriter output, Report report)

@@ -8,8 +8,8 @@ public enum ReportFormat
 }
 
 /// <summary>
-/// Единый источник истины о поддерживаемых форматах отчёта: алиасы для --format
-/// и расширение файла для авто-определения по --output.
+/// Single source of truth for supported report formats: aliases for --format
+/// and the file extension used to auto-detect from --output.
 /// </summary>
 public static class ReportFormatCatalog
 {
@@ -47,49 +47,49 @@ public sealed class Options
     public string? OutputPath { get; init; }
     public ReportFormat Format { get; init; } = ReportFormat.Text;
 
-    /// <summary>Минимальная длина блока в строках. По условию — больше двух.</summary>
+    /// <summary>Minimum block length in lines. Per spec — more than two.</summary>
     public int MinLines { get; init; } = 3;
 
-    /// <summary>Предохранитель против вырожденных файлов (тысячи одинаковых строк подряд).</summary>
+    /// <summary>Safety valve against degenerate files (thousands of identical lines in a row).</summary>
     public int MaxLines { get; init; } = 5000;
 
-    /// <summary>Не отбрасывать блоки, целиком состоящие из шумовых строк ("}", "});", пустые).</summary>
+    /// <summary>Don't drop blocks made entirely of noise lines ("}", "});", empty).</summary>
     public bool KeepTrivial { get; init; }
 
-    /// <summary>Игнорировать ведущие отступы при сравнении.</summary>
+    /// <summary>Ignore leading indentation when comparing.</summary>
     public bool IgnoreIndent { get; init; }
 
     public bool IgnoreCase { get; init; }
 
-    /// <summary>Всегда возвращать код 0, даже если дубликаты найдены.</summary>
+    /// <summary>Always return exit code 0, even if duplicates were found.</summary>
     public bool ExitZero { get; init; }
 
-    /// <summary>Сколько строк блока показывать в текстовом отчёте.</summary>
+    /// <summary>How many lines of a block to show in the text report.</summary>
     public int Preview { get; init; } = 4;
 
     public static string Usage => """
-        duplines — поиск скопированных блоков строк в файле
+        duplines — finds copy-pasted blocks of lines in a file
 
-        Использование:
-          duplines <file> [опции]
+        Usage:
+          duplines <file> [options]
 
-        Опции:
-          -o, --output <path>     записать отчёт в файл (иначе — в stdout)
-          -f, --format <fmt>      text | sarif | json   (по умолчанию: text,
-                                  либо выводится из расширения --output)
-              --min-lines <n>     минимальная длина блока (по умолчанию: 3)
-              --max-lines <n>     верхний предел длины блока (по умолчанию: 5000)
-              --keep-trivial      не отбрасывать блоки из "}" и пустых строк
-              --ignore-indent     не учитывать ведущие отступы
-              --ignore-case       сравнивать без учёта регистра
-              --preview <n>       строк блока в текстовом отчёте (по умолчанию: 4)
-              --exit-zero         не возвращать код 1 при находках
-          -h, --help              эта справка
+        Options:
+          -o, --output <path>     write the report to a file (otherwise stdout)
+          -f, --format <fmt>      text | sarif | json   (default: text, or
+                                  inferred from --output's extension)
+              --min-lines <n>     minimum block length (default: 3)
+              --max-lines <n>     upper bound on block length (default: 5000)
+              --keep-trivial      don't drop blocks of "}" and empty lines
+              --ignore-indent     ignore leading indentation
+              --ignore-case       compare case-insensitively
+              --preview <n>       block lines shown in the text report (default: 4)
+              --exit-zero         don't return exit code 1 on findings
+          -h, --help              this help
 
-        Коды возврата:
-          0  дубликаты не найдены (или --exit-zero)
-          1  дубликаты найдены
-          2  ошибка в аргументах или при чтении файла
+        Exit codes:
+          0  no duplicates found (or --exit-zero)
+          1  duplicates found
+          2  argument error or file read error
         """;
 
     public static bool TryParse(string[] args, out Options options, out string? error)
@@ -118,7 +118,7 @@ public sealed class Options
             {
                 if (input is not null)
                 {
-                    error = "ожидается ровно один входной файл";
+                    error = "expected exactly one input file";
                     return false;
                 }
                 input = arg;
@@ -147,7 +147,7 @@ public sealed class Options
                     format = ReportFormatCatalog.TryParseAlias(rawFormat!);
                     if (format is null)
                     {
-                        error = $"неизвестный формат отчёта: {rawFormat}";
+                        error = $"unknown report format: {rawFormat}";
                         return false;
                     }
                     break;
@@ -183,12 +183,12 @@ public sealed class Options
                 default:
                     if (arg.StartsWith('-'))
                     {
-                        error = $"неизвестная опция: {arg}";
+                        error = $"unknown option: {arg}";
                         return false;
                     }
                     if (input is not null)
                     {
-                        error = "ожидается ровно один входной файл";
+                        error = "expected exactly one input file";
                         return false;
                     }
                     input = arg;
@@ -198,13 +198,13 @@ public sealed class Options
 
         if (input is null)
         {
-            error = "не указан входной файл";
+            error = "no input file specified";
             return false;
         }
 
         if (maxLines < minLines)
         {
-            error = "--max-lines не может быть меньше --min-lines";
+            error = "--max-lines cannot be less than --min-lines";
             return false;
         }
 
@@ -231,7 +231,7 @@ public sealed class Options
         if (i + 1 >= args.Length)
         {
             value = null;
-            error = $"{name} требует значение";
+            error = $"{name} requires a value";
             return false;
         }
         value = args[++i];
@@ -245,7 +245,7 @@ public sealed class Options
         if (!TryTakeValue(args, ref i, name, out string? raw, out error)) return false;
         if (!int.TryParse(raw, out value) || value < min)
         {
-            error = $"{name} ожидает целое число >= {min}";
+            error = $"{name} expects an integer >= {min}";
             return false;
         }
         return true;

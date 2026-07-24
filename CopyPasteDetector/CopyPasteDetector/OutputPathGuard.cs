@@ -1,6 +1,6 @@
 namespace DupLines;
 
-/// <summary>Защита от того, чтобы --output затёр входной файл.</summary>
+/// <summary>Guards against --output overwriting the input file.</summary>
 public static class OutputPathGuard
 {
     public static bool ConflictsWithInput(string inputPath, string outputPath)

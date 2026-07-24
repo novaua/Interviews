@@ -1,9 +1,9 @@
 # duplines
 
-Поиск скопированных «как есть» блоков строк в файле (type-1 clones) с отчётом
-в SARIF 2.1.0, JSON или текстом в консоль.
+Finds exact ("as-is") duplicated blocks of lines in a file (type-1 clones) and
+reports them as SARIF 2.1.0, JSON, or plain text to the console.
 
-## Сборка и запуск
+## Build and run
 
 ```bash
 dotnet build -c Release
@@ -11,45 +11,45 @@ dotnet run -- Program.cs
 dotnet run -- src/Service.cs --min-lines 5 -o clones.sarif
 ```
 
-Или один файл на выходе:
+Or a single output file:
 
 ```bash
 dotnet publish -c Release -r win-x64 --self-contained false
 ```
 
-## Использование
+## Usage
 
 ```
-duplines <file> [опции]
+duplines <file> [options]
 
-  -o, --output <path>     записать отчёт в файл (иначе — в stdout)
-  -f, --format <fmt>      text | sarif | json (по умолчанию выводится из
-                          расширения --output, иначе text)
-      --min-lines <n>     минимальная длина блока, по умолчанию 3
-      --max-lines <n>     верхний предел длины блока, по умолчанию 5000
-      --keep-trivial      не отбрасывать блоки из "}", "});" и пустых строк
-      --ignore-indent     не учитывать ведущие отступы
-      --ignore-case       сравнивать без учёта регистра
-      --preview <n>       строк блока в текстовом отчёте, по умолчанию 4
-      --exit-zero         не возвращать код 1 при находках
+  -o, --output <path>     write the report to a file (otherwise stdout)
+  -f, --format <fmt>      text | sarif | json (default is inferred from
+                          --output's extension, otherwise text)
+      --min-lines <n>     minimum block length, default 3
+      --max-lines <n>     upper bound on block length, default 5000
+      --keep-trivial      don't drop blocks of "}", "});" and empty lines
+      --ignore-indent     ignore leading indentation
+      --ignore-case       compare case-insensitively
+      --preview <n>       block lines shown in the text report, default 4
+      --exit-zero         don't return exit code 1 on findings
 ```
 
-Коды возврата: `0` — чисто, `1` — есть дубликаты, `2` — ошибка. Годится как
-шаг CI без дополнительной обвязки.
+Exit codes: `0` — clean, `1` — duplicates found, `2` — error. Works as a CI
+step without extra wrapping.
 
-## Почему SARIF
+## Why SARIF
 
-SARIF 2.1.0 — стандарт OASIS для результатов статического анализа. Файл
-`.sarif` без конвертации принимают GitHub Code Scanning (`upload-sarif`),
-Azure DevOps, VS Code (расширение SARIF Viewer), ReSharper CLI.
+SARIF 2.1.0 is the OASIS standard for static analysis results. A `.sarif`
+file is accepted without conversion by GitHub Code Scanning (`upload-sarif`),
+Azure DevOps, VS Code (SARIF Viewer extension), ReSharper CLI.
 
-Каждый класс клонов — это один `result` с несколькими `locations`. Спецификация
-разрешает несколько локаций у одной находки, когда исправление требует правки во
-всех местах одновременно — копипаста ровно такой случай. `partialFingerprints`
-содержит SHA-256 нормализованного блока, поэтому сдвиг строк выше по файлу не
-превращает старую находку в новую.
+Each clone class is one `result` with multiple `locations`. The spec allows
+multiple locations for one finding when the fix requires editing every
+location at once — copy-paste is exactly that case. `partialFingerprints`
+holds a SHA-256 of the normalized block, so a line shift earlier in the file
+doesn't turn an old finding into a new one.
 
-Пример шага CI:
+Example CI step:
 
 ```yaml
 - run: dotnet run --project tools/duplines -- src/Service.cs -o clones.sarif --exit-zero
@@ -58,42 +58,47 @@ Azure DevOps, VS Code (расширение SARIF Viewer), ReSharper CLI.
     sarif_file: clones.sarif
 ```
 
-## Алгоритм
+## Algorithm
 
-1. **Интернирование строк.** Файл превращается в `int[]`: одинаковые после
-   нормализации строки получают один id. Дальше сравнение строк — сравнение
-   целых за O(1), а размер задачи — число строк, а не байтов.
+1. **Line interning.** The file is turned into an `int[]`: lines that are
+   equal after normalization get the same id. From then on, line comparison
+   is integer comparison in O(1), and the problem size is the number of
+   lines, not bytes.
 
-2. **Рекурсивное разбиение групп.** Позиции группируются по id строки (блоки
-   длины 1), каждая группа разбивается по id следующей строки (длина 2) и так
-   далее. Группы из одной позиции отмирают сразу. Узел дерева = блок длины `L`,
-   встречающийся столько раз, сколько в группе позиций.
+2. **Recursive group splitting.** Positions are grouped by line id (blocks of
+   length 1), then each group is split by the id of the next line (length 2),
+   and so on. Groups of a single position die immediately. A tree node is a
+   block of length `L` occurring as many times as there are positions in the
+   group.
 
-3. **Критерий максимальности.** Находка попадает в отчёт, только если блок
-   нельзя расширить:
-   - *вправо* — не все вхождения продолжаются одной и той же строкой;
-   - *влево* — не всем вхождениям предшествует одна и та же строка.
+3. **Maximality criterion.** A finding is reported only if the block can't be
+   extended:
+   - *right* — not all occurrences are followed by the same line;
+   - *left* — not all occurrences are preceded by the same line.
 
-   Это тот же критерий left-diverse LCP-интервалов в суффиксном массиве, но без
-   его реализации. Побочный эффект — вложенные фрагменты большого клона не
-   попадают в отчёт сами по себе, отдельное подавление вложенности не нужно.
+   This is the same criterion as left-diverse LCP intervals in a suffix
+   array, without actually building one. A side effect: nested fragments of
+   a larger clone never end up in the report on their own — no separate
+   nesting suppression is needed.
 
-4. **Непересекающиеся вхождения.** Периодические повторы дают налезающие друг
-   на друга вхождения; жадно оставляется максимальный непересекающийся набор.
+4. **Non-overlapping occurrences.** Periodic repeats produce overlapping
+   occurrences; the largest non-overlapping set is kept greedily.
 
-5. **Фильтр шума.** Блок целиком из пустых строк, `}`, `});` и прочих строк без
-   букв и цифр отбрасывается: формально это повтор, содержательно — нет.
+5. **Noise filter.** A block made entirely of empty lines, `}`, `});` and
+   other lines with no letters or digits is dropped: formally a repeat,
+   but not a meaningful one.
 
-Сложность на реальном коде линейна по числу строк. Худший случай —
-`O(n · L_max)` на вырожденных файлах (тысячи одинаковых строк подряд), для чего
-и существует `--max-lines`.
+Complexity on real code is linear in the number of lines. Worst case is
+`O(n · L_max)` on degenerate files (thousands of identical lines in a row),
+which is what `--max-lines` exists for.
 
-## Что сознательно не сделано
+## What's deliberately not done
 
-- **Только один файл.** Межфайловый поиск — это конкатенация файлов в один
-  массив id с уникальным разделителем между ними (чтобы блок не пересёк
-  границу) плюс отображение глобального индекса строки в пару «файл, строка».
-  Ядро детектора при этом не меняется.
-- **Только type-1.** Клоны с переименованными идентификаторами (type-2)
-  требуют нормализации через лексер языка: имена → `$id`, литералы → `$lit`.
-  Подключается как замена нормализации в `SourceDocument`, алгоритм тот же.
+- **Single file only.** Cross-file search would mean concatenating files into
+  one id array with a unique separator between them (so a block can't cross
+  a boundary), plus mapping a global line index back to a (file, line) pair.
+  The detector core wouldn't need to change.
+- **Type-1 only.** Clones with renamed identifiers (type-2) need
+  normalization through a language lexer: names → `$id`, literals → `$lit`.
+  Pluggable as a replacement for the normalization step in `SourceDocument`;
+  the algorithm stays the same.

@@ -10,7 +10,7 @@ public interface IReportWriter
     void Write(TextWriter output, Report report);
 }
 
-/// <summary>Общие настройки JSON-сериализации для JsonReportWriter и SarifReportWriter.</summary>
+/// <summary>Shared JSON serialization settings for JsonReportWriter and SarifReportWriter.</summary>
 internal static class ReportJson
 {
     public static readonly JsonSerializerOptions Options = new()
@@ -37,13 +37,13 @@ public sealed class TextReportWriter : IReportWriter
         SourceDocument doc = report.Document;
 
         output.WriteLine($"{Report.ToolName} {Report.ToolVersion} — {doc.Path}");
-        output.WriteLine($"{doc.LineCount} строк, из них уникальных {doc.DistinctLines}; " +
-                         $"порог блока {report.Options.MinLines} строк");
+        output.WriteLine($"{doc.LineCount} lines, {doc.DistinctLines} distinct; " +
+                         $"block threshold {report.Options.MinLines} lines");
         output.WriteLine();
 
         if (report.Classes.Count == 0)
         {
-            output.WriteLine("Дубликатов не найдено.");
+            output.WriteLine("No duplicates found.");
             return;
         }
 
@@ -51,8 +51,8 @@ public sealed class TextReportWriter : IReportWriter
         foreach (CloneClass clone in report.Classes)
         {
             index++;
-            output.WriteLine($"[{index}] {clone.Length} строк × {clone.Occurrences} вхожд. " +
-                             $"— избыточно {clone.RedundantLines} строк");
+            output.WriteLine($"[{index}] {clone.Length} lines × {clone.Occurrences} occurrences " +
+                             $"— {clone.RedundantLines} redundant lines");
 
             foreach (int start in clone.Starts)
             {
@@ -65,17 +65,17 @@ public sealed class TextReportWriter : IReportWriter
                 output.WriteLine($"    │ {doc.RawLines[clone.Starts[0] + i]}");
 
             if (clone.Length > preview)
-                output.WriteLine($"    └ … ещё {clone.Length - preview} строк");
+                output.WriteLine($"    └ … {clone.Length - preview} more lines");
 
             output.WriteLine();
         }
 
         output.WriteLine(new string('-', 60));
-        output.WriteLine($"Классов клонов:      {report.Classes.Count}");
-        output.WriteLine($"Всего вхождений:     {report.TotalOccurrences}");
+        output.WriteLine($"Clone classes:       {report.Classes.Count}");
+        output.WriteLine($"Total occurrences:   {report.TotalOccurrences}");
         string ratioText = (report.DuplicationRatio * 100).ToString("F1", CultureInfo.InvariantCulture);
-        output.WriteLine($"Строк в дубликатах:  {report.DuplicatedLines} из {doc.LineCount} " +
+        output.WriteLine($"Duplicated lines:    {report.DuplicatedLines} of {doc.LineCount} " +
                          $"({ratioText}%)");
-        output.WriteLine($"Избыточных строк:    {report.RedundantLines}");
+        output.WriteLine($"Redundant lines:     {report.RedundantLines}");
     }
 }

@@ -39,7 +39,7 @@ public class OptionsTests
         bool ok = Options.TryParse(["-legacy.cs"], out _, out string? error);
 
         Assert.That(ok, Is.False);
-        Assert.That(error, Does.Contain("неизвестная опция"));
+        Assert.That(error, Does.Contain("unknown option"));
     }
 
     [Test]

@@ -3,10 +3,10 @@ using System.Text.Json;
 namespace DupLines.Reporting;
 
 /// <summary>
-/// Отчёт в SARIF 2.1.0 (OASIS Static Analysis Results Interchange Format).
-/// Каждый класс клонов — один result со списком locations: SARIF допускает
-/// несколько локаций у одной находки именно в случае, когда исправить проблему
-/// можно только правкой во всех местах сразу, а копипаста — ровно такой случай.
+/// SARIF 2.1.0 report (OASIS Static Analysis Results Interchange Format). Each
+/// clone class is one result with a list of locations: SARIF allows multiple
+/// locations per finding exactly when a fix requires editing every location
+/// at once — which is exactly the copy-paste case.
 /// </summary>
 public sealed class SarifReportWriter : IReportWriter
 {
@@ -37,8 +37,8 @@ public sealed class SarifReportWriter : IReportWriter
                     ["endLine"] = endLine
                 };
 
-                // Сниппет прикладываем только к первому вхождению: содержимое одно и то же,
-                // а размер файла отчёта иначе растёт кратно числу копий.
+                // Snippet is attached only to the first occurrence: the content is the
+                // same, and otherwise the report size grows with the copy count.
                 if (emitted == 0)
                 {
                     region["snippet"] = new Dictionary<string, object?>

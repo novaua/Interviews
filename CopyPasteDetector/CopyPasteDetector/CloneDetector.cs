@@ -1,23 +1,23 @@
 namespace DupLines;
 
 /// <summary>
-/// Поиск максимальных повторов блоков строк.
+/// Finds maximal repeated blocks of lines.
 ///
-/// Идея: группируем позиции по идентификатору строки (уровень L = 1), затем
-/// каждую группу разбиваем по идентификатору следующей строки (L = 2), и так далее.
-/// Каждый узел этого дерева — блок длины L, встречающийся столько раз, сколько
-/// позиций в группе. Группы размером 1 отмирают сразу.
+/// Idea: group positions by line id (level L = 1), then split each group by
+/// the id of the following line (L = 2), and so on. Each node of this tree is
+/// a block of length L, occurring as many times as there are positions in the
+/// group. Groups of size 1 die immediately.
 ///
-/// Находка репортится, если блок максимален:
-///   * справа — не все вхождения продолжаются одной и той же строкой
-///     (иначе настоящая находка живёт глубже, на L+1);
-///   * слева — не всем вхождениям предшествует одна и та же строка
-///     (иначе настоящая находка была на уровень выше и включает эту строку).
-/// Это тот же критерий, что у left-diverse LCP-интервалов в суффиксном массиве,
-/// поэтому вложенные фрагменты одного большого клона не попадают в отчёт даром.
+/// A finding is reported when the block is maximal:
+///   * to the right — not all occurrences are followed by the same line
+///     (otherwise the real finding lives deeper, at L+1);
+///   * to the left — not all occurrences are preceded by the same line
+///     (otherwise the real finding was one level up and includes this line).
+/// This is the same criterion as left-diverse LCP intervals in a suffix array,
+/// so nested fragments of one large clone never end up in the report for free.
 ///
-/// Сложность: O(суммы размеров групп) ~ O(n) на реальном коде;
-/// худший случай O(n * L_max) на периодических файлах, чем и оправдан --max-lines.
+/// Complexity: O(sum of group sizes) ~ O(n) on real code;
+/// worst case O(n * L_max) on periodic files, which is what --max-lines guards against.
 /// </summary>
 public sealed class CloneDetector
 {
@@ -40,7 +40,7 @@ public sealed class CloneDetector
 
         var work = new Stack<(List<int> Positions, int Length)>();
 
-        // Уровень 1: все позиции, сгруппированные по идентификатору строки.
+        // Level 1: all positions, grouped by line id.
         var initial = new Dictionary<int, List<int>>();
         for (int i = 0; i < n; i++)
         {
@@ -62,8 +62,8 @@ public sealed class CloneDetector
         {
             (List<int> positions, int length) = work.Pop();
 
-            // Разбиваем группу по следующей строке. Позиции внутри бакетов
-            // остаются упорядоченными по возрастанию, так как исходный список упорядочен.
+            // Split the group by the next line. Positions within buckets stay in
+            // ascending order because the source list is already ordered.
             next.Clear();
             int reachedEof = 0;
 
@@ -108,8 +108,9 @@ public sealed class CloneDetector
     }
 
     /// <summary>
-    /// Блок левомаксимален, если предшествующие строки у вхождений различаются.
-    /// Начало файла считается уникальным предшественником: расширять влево там некуда.
+    /// A block is left-maximal when its occurrences don't all share the same
+    /// preceding line. The start of the file counts as a unique predecessor —
+    /// there's nowhere left to extend.
     /// </summary>
     private bool IsLeftMaximal(List<int> positions)
     {
@@ -128,8 +129,8 @@ public sealed class CloneDetector
     }
 
     /// <summary>
-    /// Периодические повторы (одна строка, повторённая много раз) дают вхождения,
-    /// налезающие друг на друга. Жадно оставляем максимальный непересекающийся набор.
+    /// Periodic repeats (one line repeated many times) produce overlapping
+    /// occurrences. Greedily keep the largest non-overlapping subset.
     /// </summary>
     private static List<int> SelectNonOverlapping(List<int> positions, int length)
     {

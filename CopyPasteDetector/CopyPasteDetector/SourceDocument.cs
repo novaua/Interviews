@@ -1,9 +1,9 @@
 namespace DupLines;
 
 /// <summary>
-/// Файл, подготовленный к анализу: исходные строки для отчёта плюс массив
-/// целочисленных идентификаторов нормализованных строк для сравнения.
-/// Дальше алгоритм работает не с текстом, а с int[] — сравнение за O(1).
+/// A file prepared for analysis: raw lines for reporting plus an array of
+/// integer ids for the normalized lines used for comparison. From here on
+/// the algorithm works with int[], not text — comparison is O(1).
 /// </summary>
 public sealed class SourceDocument
 {
@@ -25,16 +25,16 @@ public sealed class SourceDocument
 
     public string Path { get; }
 
-    /// <summary>Строки как в файле (за вычетом хвостовых пробелов) — для вывода.</summary>
+    /// <summary>Lines as they appear in the file (minus trailing whitespace) — used for output.</summary>
     public string[] RawLines { get; }
 
-    /// <summary>Строки после нормализации — для отпечатков блоков.</summary>
+    /// <summary>Lines after normalization — used for block fingerprints.</summary>
     public string[] NormalizedLines { get; }
 
-    /// <summary>Ids[i] == Ids[j] тогда и только тогда, когда строки i и j совпадают после нормализации.</summary>
+    /// <summary>Ids[i] == Ids[j] iff lines i and j are equal after normalization.</summary>
     public int[] Ids { get; }
 
-    /// <summary>Строка не несёт смысла сама по себе: пустая, только пунктуация, короче 3 символов.</summary>
+    /// <summary>Whether the line carries no meaning on its own: empty or punctuation-only.</summary>
     public bool[] Trivial { get; }
 
     public int DistinctLines { get; }
@@ -44,9 +44,9 @@ public sealed class SourceDocument
     public static SourceDocument Load(string path, Options options)
     {
         if (!File.Exists(path))
-            throw new FileNotFoundException($"файл не найден: {path}");
+            throw new FileNotFoundException($"file not found: {path}");
 
-        // ReadAllLines сам разбирает и \n, и \r\n — нормализация переводов строк бесплатна.
+        // ReadAllLines handles both \n and \r\n — line-ending normalization is free.
         string[] rawLines = File.ReadAllLines(path);
 
         int n = rawLines.Length;
@@ -79,9 +79,9 @@ public sealed class SourceDocument
     }
 
     /// <summary>
-    /// Шумовые строки — главный источник ложных срабатываний: закрывающие скобки,
-    /// пустые строки, одиночные ключевые символы. Блок, состоящий только из них,
-    /// не является копипастой в содержательном смысле.
+    /// Noise lines are the main source of false positives: closing braces, empty
+    /// lines, lone punctuation. A block made up of only these isn't a meaningful
+    /// copy-paste finding.
     /// </summary>
     private static bool IsTrivial(string normalizedLine)
     {

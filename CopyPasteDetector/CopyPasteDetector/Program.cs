@@ -8,7 +8,7 @@ try
 }
 catch (IOException)
 {
-    // stdout перенаправлен — кодировку задать нельзя, это не повод падать.
+    // stdout is redirected — can't set the encoding, not worth failing over.
 }
 
 if (!Options.TryParse(args, out Options options, out string? error))
@@ -41,7 +41,7 @@ try
     {
         if (OutputPathGuard.ConflictsWithInput(options.InputPath, options.OutputPath))
         {
-            Console.Error.WriteLine("duplines: --output совпадает со входным файлом, отчёт бы затёр исходник");
+            Console.Error.WriteLine("duplines: --output matches the input file, the report would overwrite the source");
             return 2;
         }
 
@@ -53,7 +53,7 @@ try
         writer.Write(stream, report);
 
         Console.Error.WriteLine(
-            $"duplines: {classes.Count} класс(ов) клонов, отчёт записан в {options.OutputPath}");
+            $"duplines: {classes.Count} clone class(es), report written to {options.OutputPath}");
     }
 
     return classes.Count == 0 || options.ExitZero ? 0 : 1;

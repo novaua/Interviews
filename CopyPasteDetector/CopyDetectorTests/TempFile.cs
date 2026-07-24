@@ -1,8 +1,8 @@
 namespace CopyDetectorTests;
 
 /// <summary>
-/// Временный файл, привязанный к своей области видимости через IDisposable —
-/// удаляется вместе со скоупом, даже если тест создаёт несколько таких файлов.
+/// A temp file scoped via IDisposable — deleted with its scope, even if a test
+/// creates several of these.
 /// </summary>
 internal sealed class TempFile : IDisposable
 {

@@ -4,8 +4,8 @@ using System.Text;
 namespace DupLines;
 
 /// <summary>
-/// Класс клонов: один блок строк и все места, где он встречается.
-/// Именно класс, а не пара — 5 копий одного блока это одна находка, а не 10 пар.
+/// A clone class: one block of lines and every place it occurs. A class, not a
+/// pair — 5 copies of one block is one finding, not 10 pairs.
 /// </summary>
 public sealed class CloneClass
 {
@@ -15,21 +15,21 @@ public sealed class CloneClass
         Starts = starts;
     }
 
-    /// <summary>Длина блока в строках.</summary>
+    /// <summary>Block length in lines.</summary>
     public int Length { get; }
 
-    /// <summary>Начала вхождений, индексы строк с нуля, по возрастанию.</summary>
+    /// <summary>Occurrence starts, 0-based line indices, in ascending order.</summary>
     public IReadOnlyList<int> Starts { get; }
 
     public int Occurrences => Starts.Count;
 
-    /// <summary>Сколько строк можно было бы убрать, оставив одну копию.</summary>
+    /// <summary>How many lines could be removed, keeping a single copy.</summary>
     public int RedundantLines => (Occurrences - 1) * Length;
 
-    /// <summary>1-based диапазон строк для вхождения, начинающегося с нулевого индекса <paramref name="start"/>.</summary>
+    /// <summary>1-based line range for the occurrence starting at 0-based index <paramref name="start"/>.</summary>
     public (int StartLine, int EndLine) LineRangeFor(int start) => (start + 1, start + Length);
 
-    /// <summary>Строки блока как в файле.</summary>
+    /// <summary>Block lines as they appear in the file.</summary>
     public IEnumerable<string> BlockLines(SourceDocument doc)
     {
         for (int i = 0; i < Length; i++)
@@ -37,8 +37,8 @@ public sealed class CloneClass
     }
 
     /// <summary>
-    /// Стабильный отпечаток содержимого блока — SARIF partialFingerprints,
-    /// чтобы находка не считалась новой после сдвига строк в файле.
+    /// A stable fingerprint of the block's content — SARIF partialFingerprints,
+    /// so a finding isn't treated as new after lines shift elsewhere in the file.
     /// </summary>
     public string Fingerprint(SourceDocument doc)
     {
@@ -74,7 +74,7 @@ public sealed class Report
     public IReadOnlyList<CloneClass> Classes { get; }
     public Options Options { get; }
 
-    /// <summary>Уникальные строки файла, задействованные хотя бы в одном клоне.</summary>
+    /// <summary>Distinct file lines that are part of at least one clone.</summary>
     public int DuplicatedLines { get; }
 
     public int TotalOccurrences { get; }
