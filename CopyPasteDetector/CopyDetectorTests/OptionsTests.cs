@@ -9,7 +9,7 @@ public class OptionsTests
     [Test]
     public void TryParse_RejectsMinLinesBelowThree()
     {
-        bool ok = Options.TryParse(["file.cs", "--min-lines", "2"], out _, out string? error);
+        var ok = Options.TryParse(["file.cs", "--min-lines", "2"], out _, out var error);
 
         Assert.That(ok, Is.False);
         Assert.That(error, Does.Contain(">= 3"));
@@ -18,7 +18,7 @@ public class OptionsTests
     [Test]
     public void TryParse_AcceptsMinLinesThree()
     {
-        bool ok = Options.TryParse(["file.cs", "--min-lines", "3"], out Options options, out string? error);
+        var ok = Options.TryParse(["file.cs", "--min-lines", "3"], out var options, out var error);
 
         Assert.That(ok, Is.True);
         Assert.That(error, Is.Null);
@@ -28,7 +28,7 @@ public class OptionsTests
     [Test]
     public void TryParse_DoubleDashAllowsDashPrefixedFilename()
     {
-        bool ok = Options.TryParse(["--", "-legacy.cs"], out Options options, out string? error);
+        var ok = Options.TryParse(["--", "-legacy.cs"], out var options, out var error);
 
         Assert.That(ok, Is.True);
         Assert.That(error, Is.Null);
@@ -38,7 +38,7 @@ public class OptionsTests
     [Test]
     public void TryParse_WithoutDoubleDashRejectsDashPrefixedFilename()
     {
-        bool ok = Options.TryParse(["-legacy.cs"], out _, out string? error);
+        var ok = Options.TryParse(["-legacy.cs"], out _, out var error);
 
         Assert.That(ok, Is.False);
         Assert.That(error, Does.Contain("unknown option"));
@@ -47,7 +47,7 @@ public class OptionsTests
     [Test]
     public void TryParse_DoubleDashStopsConsumingOptionsAfterward()
     {
-        bool ok = Options.TryParse(["--", "--keep-trivial"], out Options options, out string? error);
+        var ok = Options.TryParse(["--", "--keep-trivial"], out var options, out var error);
 
         Assert.That(ok, Is.True);
         Assert.That(error, Is.Null);

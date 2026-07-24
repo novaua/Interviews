@@ -36,17 +36,17 @@ public sealed class CloneDetector
     {
         var found = new List<CloneClass>();
 
-        int n = _doc.LineCount;
-        int[] ids = _doc.Ids;
+        var n = _doc.LineCount;
+        var ids = _doc.Ids;
         if (n < _options.MinLines * 2) return found;
 
         var work = new Stack<(List<int> Positions, int Length)>();
 
         // Level 1: all positions, grouped by line id.
         var initial = new Dictionary<int, List<int>>();
-        for (int i = 0; i < n; i++)
+        for (var i = 0; i < n; i++)
         {
-            if (!initial.TryGetValue(ids[i], out List<int>? bucket))
+            if (!initial.TryGetValue(ids[i], out var bucket))
             {
                 bucket = new List<int>();
                 initial.Add(ids[i], bucket);
@@ -54,7 +54,7 @@ public sealed class CloneDetector
             bucket.Add(i);
         }
 
-        foreach (List<int> bucket in initial.Values)
+        foreach (var bucket in initial.Values)
             if (bucket.Count >= 2)
                 work.Push((bucket, 1));
 
@@ -62,22 +62,22 @@ public sealed class CloneDetector
 
         while (work.Count > 0)
         {
-            (List<int> positions, int length) = work.Pop();
+            (var positions, var length) = work.Pop();
 
             // Split the group by the next line. Positions within buckets stay in
             // ascending order because the source list is already ordered.
             next.Clear();
-            int reachedEof = 0;
+            var reachedEof = 0;
 
-            foreach (int p in positions)
+            foreach (var p in positions)
             {
-                int q = p + length;
+                var q = p + length;
                 if (q >= n)
                 {
                     reachedEof++;
                     continue;
                 }
-                if (!next.TryGetValue(ids[q], out List<int>? bucket))
+                if (!next.TryGetValue(ids[q], out var bucket))
                 {
                     bucket = new List<int>();
                     next.Add(ids[q], bucket);
@@ -85,11 +85,11 @@ public sealed class CloneDetector
                 bucket.Add(p);
             }
 
-            bool rightMaximal = next.Count != 1 || reachedEof > 0;
+            var rightMaximal = next.Count != 1 || reachedEof > 0;
 
             if (length >= _options.MinLines && rightMaximal && IsLeftMaximal(positions))
             {
-                List<int> occurrences = SelectNonOverlapping(positions, length);
+                var occurrences = SelectNonOverlapping(positions, length);
 
                 if (occurrences.Count >= 2 && (_options.KeepTrivial || !IsAllTrivial(occurrences[0], length)))
                     found.Add(new CloneClass(length, occurrences));
@@ -97,7 +97,7 @@ public sealed class CloneDetector
 
             if (length >= _options.MaxLines) continue;
 
-            foreach (List<int> bucket in next.Values)
+            foreach (var bucket in next.Values)
                 if (bucket.Count >= 2)
                     work.Push((bucket, length + 1));
         }
@@ -116,14 +116,14 @@ public sealed class CloneDetector
     /// </summary>
     private bool IsLeftMaximal(List<int> positions)
     {
-        int[] ids = _doc.Ids;
+        var ids = _doc.Ids;
 
         if (positions[0] == 0) return true;
-        int reference = ids[positions[0] - 1];
+        var reference = ids[positions[0] - 1];
 
-        for (int i = 1; i < positions.Count; i++)
+        for (var i = 1; i < positions.Count; i++)
         {
-            int p = positions[i];
+            var p = positions[i];
             if (p == 0) return true;
             if (ids[p - 1] != reference) return true;
         }
@@ -137,9 +137,9 @@ public sealed class CloneDetector
     private static List<int> SelectNonOverlapping(List<int> positions, int length)
     {
         var result = new List<int>(positions.Count) { positions[0] };
-        int lastEnd = positions[0] + length;
+        var lastEnd = positions[0] + length;
 
-        for (int i = 1; i < positions.Count; i++)
+        for (var i = 1; i < positions.Count; i++)
         {
             if (positions[i] >= lastEnd)
             {
@@ -152,8 +152,8 @@ public sealed class CloneDetector
 
     private bool IsAllTrivial(int start, int length)
     {
-        bool[] trivial = _doc.Trivial;
-        for (int i = 0; i < length; i++)
+        var trivial = _doc.Trivial;
+        for (var i = 0; i < length; i++)
             if (!trivial[start + i])
                 return false;
         return true;

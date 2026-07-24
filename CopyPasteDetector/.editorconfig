@@ -34,11 +34,10 @@ dotnet_style_qualification_for_property = false:suggestion
 dotnet_style_qualification_for_method = false:suggestion
 dotnet_style_qualification_for_event = false:suggestion
 
-# var usage is mixed in this codebase (explicit types are common) —
-# left at suggestion, not enforced either way.
-csharp_style_var_for_built_in_types = true:suggestion
-csharp_style_var_when_type_is_apparent = true:suggestion
-csharp_style_var_elsewhere = false:suggestion
+# Prefer 'var' everywhere — visible in build output.
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = true:warning
 
 # General formatting drift (spacing, wrapping, etc.) — IDE-only for now,
 # not surfaced as a build warning. Check with `dotnet format --verify-no-changes`.

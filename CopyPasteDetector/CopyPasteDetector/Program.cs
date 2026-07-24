@@ -13,7 +13,7 @@ catch (IOException)
     // stdout is redirected — can't set the encoding, not worth failing over.
 }
 
-if (!Options.TryParse(args, out Options options, out string? error))
+if (!Options.TryParse(args, out var options, out var error))
 {
     if (error is not null)
     {
@@ -29,11 +29,11 @@ if (!Options.TryParse(args, out Options options, out string? error))
 
 try
 {
-    SourceDocument document = SourceDocument.Load(options.InputPath, options);
-    IReadOnlyList<CloneClass> classes = new CloneDetector(document, options).Detect();
+    var document = SourceDocument.Load(options.InputPath, options);
+    var classes = new CloneDetector(document, options).Detect();
     var report = new Report(document, classes, options);
 
-    IReportWriter writer = ReportWriterFactory.Create(options.Format);
+    var writer = ReportWriterFactory.Create(options.Format);
 
     if (options.OutputPath is null)
     {
@@ -47,7 +47,7 @@ try
             return 2;
         }
 
-        string? directory = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath));
+        var directory = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath));
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 

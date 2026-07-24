@@ -24,8 +24,8 @@ public static class ReportFormatCatalog
 
     public static ReportFormat? TryParseAlias(string alias)
     {
-        string lower = alias.ToLowerInvariant();
-        foreach ((ReportFormat format, string[] aliases, _) in Entries)
+        var lower = alias.ToLowerInvariant();
+        foreach ((var format, var aliases, _) in Entries)
             if (Array.IndexOf(aliases, lower) >= 0)
                 return format;
         return null;
@@ -35,8 +35,8 @@ public static class ReportFormatCatalog
     {
         if (path is null) return ReportFormat.Text;
 
-        string ext = Path.GetExtension(path).ToLowerInvariant();
-        foreach ((ReportFormat format, _, string? extension) in Entries)
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        foreach ((var format, _, var extension) in Entries)
             if (extension == ext)
                 return format;
         return ReportFormat.Text;
@@ -102,19 +102,19 @@ public sealed class Options
         string? input = null;
         string? output = null;
         ReportFormat? format = null;
-        int minLines = 3;
-        int maxLines = 5000;
-        int preview = 4;
-        bool keepTrivial = false;
-        bool ignoreIndent = false;
-        bool ignoreCase = false;
-        bool exitZero = false;
+        var minLines = 3;
+        var maxLines = 5000;
+        var preview = 4;
+        var keepTrivial = false;
+        var ignoreIndent = false;
+        var ignoreCase = false;
+        var exitZero = false;
 
-        bool endOfOptions = false;
+        var endOfOptions = false;
 
-        for (int i = 0; i < args.Length; i++)
+        for (var i = 0; i < args.Length; i++)
         {
-            string arg = args[i];
+            var arg = args[i];
 
             if (endOfOptions)
             {
@@ -145,7 +145,7 @@ public sealed class Options
 
                 case "-f":
                 case "--format":
-                    if (!TryTakeValue(args, ref i, arg, out string? rawFormat, out error)) return false;
+                    if (!TryTakeValue(args, ref i, arg, out var rawFormat, out error)) return false;
                     format = ReportFormatCatalog.TryParseAlias(rawFormat!);
                     if (format is null)
                     {
@@ -244,7 +244,7 @@ public sealed class Options
     private static bool TryTakeInt(string[] args, ref int i, string name, int min, out int value, out string? error)
     {
         value = 0;
-        if (!TryTakeValue(args, ref i, name, out string? raw, out error)) return false;
+        if (!TryTakeValue(args, ref i, name, out var raw, out error)) return false;
         if (!int.TryParse(raw, out value) || value < min)
         {
             error = $"{name} expects an integer >= {min}";

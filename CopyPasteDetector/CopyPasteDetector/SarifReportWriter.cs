@@ -17,21 +17,21 @@ public sealed class SarifReportWriter : IReportWriter
 
     public void Write(TextWriter output, Report report)
     {
-        SourceDocument doc = report.Document;
-        string artifactUri = ArtifactUri.For(doc.Path);
+        var doc = report.Document;
+        var artifactUri = ArtifactUri.For(doc.Path);
 
         var results = new List<object>(report.Classes.Count);
 
-        foreach (CloneClass clone in report.Classes)
+        foreach (var clone in report.Classes)
         {
             var locations = new List<object>();
-            int emitted = 0;
+            var emitted = 0;
 
-            foreach (int start in clone.Starts)
+            foreach (var start in clone.Starts)
             {
                 if (emitted >= MaxLocationsPerResult) break;
 
-                (int startLine, int endLine) = clone.LineRangeFor(start);
+                (var startLine, var endLine) = clone.LineRangeFor(start);
                 var region = new Dictionary<string, object?>
                 {
                     ["startLine"] = startLine,
@@ -172,11 +172,11 @@ public sealed class SarifReportWriter : IReportWriter
 
     private static string BuildMessage(CloneClass clone, SourceDocument doc)
     {
-        IEnumerable<string> ranges = clone.Starts
+        var ranges = clone.Starts
             .Take(5)
             .Select(s => $"{s + 1}-{s + clone.Length}");
 
-        string list = string.Join(", ", ranges);
+        var list = string.Join(", ", ranges);
         if (clone.Occurrences > 5) list += ", …";
 
         return $"Block of {clone.Length} lines is duplicated {clone.Occurrences} times " +

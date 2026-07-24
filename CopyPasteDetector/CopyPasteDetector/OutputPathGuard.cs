@@ -7,7 +7,7 @@ public static class OutputPathGuard
 {
     public static bool ConflictsWithInput(string inputPath, string outputPath)
     {
-        StringComparison comparison = OperatingSystem.IsWindows()
+        var comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
 

@@ -14,7 +14,7 @@ internal sealed class TempFile : IDisposable
 
     public static TempFile Write(string content)
     {
-        string path = System.IO.Path.GetTempFileName();
+        var path = System.IO.Path.GetTempFileName();
         File.WriteAllText(path, content);
         return new TempFile(path);
     }

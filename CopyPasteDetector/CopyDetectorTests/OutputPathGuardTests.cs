@@ -9,7 +9,7 @@ public class OutputPathGuardTests
     [Test]
     public void ConflictsWithInput_SamePath_ReturnsTrue()
     {
-        using TempFile file = TempFile.Write("A\nB\nC\n");
+        using var file = TempFile.Write("A\nB\nC\n");
 
         Assert.That(OutputPathGuard.ConflictsWithInput(file.Path, file.Path), Is.True);
     }
@@ -23,7 +23,7 @@ public class OutputPathGuardTests
     [Test]
     public void ConflictsWithInput_RelativeAndAbsoluteFormsOfSamePath_ReturnTrue()
     {
-        string full = Path.GetFullPath("same.cs");
+        var full = Path.GetFullPath("same.cs");
         Assert.That(OutputPathGuard.ConflictsWithInput("same.cs", full), Is.True);
     }
 

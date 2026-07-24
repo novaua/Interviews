@@ -34,7 +34,7 @@ public sealed class CloneClass
     /// <summary>Block lines as they appear in the file.</summary>
     public IEnumerable<string> BlockLines(SourceDocument doc)
     {
-        for (int i = 0; i < Length; i++)
+        for (var i = 0; i < Length; i++)
             yield return doc.RawLines[Starts[0] + i];
     }
 
@@ -45,10 +45,10 @@ public sealed class CloneClass
     public string Fingerprint(SourceDocument doc)
     {
         var sb = new StringBuilder();
-        for (int i = 0; i < Length; i++)
+        for (var i = 0; i < Length; i++)
             sb.Append(doc.NormalizedLines[Starts[0] + i]).Append('\n');
 
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
         return Convert.ToHexString(hash, 0, 16).ToLowerInvariant();
     }
 }
@@ -62,9 +62,9 @@ public sealed class Report
         Options = options;
 
         var covered = new HashSet<int>();
-        foreach (CloneClass c in classes)
-            foreach (int start in c.Starts)
-                for (int i = 0; i < c.Length; i++)
+        foreach (var c in classes)
+            foreach (var start in c.Starts)
+                for (var i = 0; i < c.Length; i++)
                     covered.Add(start + i);
 
         DuplicatedLines = covered.Count;

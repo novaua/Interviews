@@ -7,8 +7,8 @@ public static class ArtifactUri
 {
     public static string For(string path, string? baseDirectory = null)
     {
-        string full = Path.GetFullPath(path);
-        string relative = Path.GetRelativePath(baseDirectory ?? Directory.GetCurrentDirectory(), full);
+        var full = Path.GetFullPath(path);
+        var relative = Path.GetRelativePath(baseDirectory ?? Directory.GetCurrentDirectory(), full);
         return Build(full, relative);
     }
 

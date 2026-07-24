@@ -9,7 +9,7 @@ public sealed class JsonReportWriter : IReportWriter
 {
     public void Write(TextWriter output, Report report)
     {
-        SourceDocument doc = report.Document;
+        var doc = report.Document;
 
         var payload = new Dictionary<string, object?>
         {
@@ -35,7 +35,7 @@ public sealed class JsonReportWriter : IReportWriter
                 ["redundantLines"] = c.RedundantLines,
                 ["ranges"] = c.Starts.Select(s =>
                 {
-                    (int startLine, int endLine) = c.LineRangeFor(s);
+                    (var startLine, var endLine) = c.LineRangeFor(s);
                     return new Dictionary<string, object?>
                     {
                         ["startLine"] = startLine,

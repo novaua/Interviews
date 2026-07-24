@@ -49,9 +49,9 @@ public sealed class SourceDocument
             throw new FileNotFoundException($"file not found: {path}");
 
         // ReadAllLines handles both \n and \r\n — line-ending normalization is free.
-        string[] rawLines = File.ReadAllLines(path);
+        var rawLines = File.ReadAllLines(path);
 
-        int n = rawLines.Length;
+        var n = rawLines.Length;
         var normalized = new string[n];
         var ids = new int[n];
         var trivial = new bool[n];
@@ -60,15 +60,15 @@ public sealed class SourceDocument
             capacity: n,
             comparer: options.IgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
-        for (int i = 0; i < n; i++)
+        for (var i = 0; i < n; i++)
         {
-            string raw = rawLines[i].TrimEnd();
+            var raw = rawLines[i].TrimEnd();
             rawLines[i] = raw;
 
-            string key = options.IgnoreIndent ? raw.TrimStart() : raw;
+            var key = options.IgnoreIndent ? raw.TrimStart() : raw;
             normalized[i] = key;
 
-            if (!interner.TryGetValue(key, out int id))
+            if (!interner.TryGetValue(key, out var id))
             {
                 id = interner.Count;
                 interner.Add(key, id);
@@ -87,10 +87,10 @@ public sealed class SourceDocument
     /// </summary>
     private static bool IsTrivial(string normalizedLine)
     {
-        string t = normalizedLine.Trim();
+        var t = normalizedLine.Trim();
         if (t.Length == 0) return true;
 
-        foreach (char c in t)
+        foreach (var c in t)
             if (char.IsLetterOrDigit(c))
                 return false;
 
