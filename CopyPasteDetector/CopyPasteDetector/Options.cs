@@ -7,6 +7,40 @@ public enum ReportFormat
     Json
 }
 
+/// <summary>
+/// Единый источник истины о поддерживаемых форматах отчёта: алиасы для --format
+/// и расширение файла для авто-определения по --output.
+/// </summary>
+public static class ReportFormatCatalog
+{
+    private static readonly (ReportFormat Format, string[] Aliases, string? Extension)[] Entries =
+    {
+        (ReportFormat.Text, new[] { "text", "txt" }, null),
+        (ReportFormat.Sarif, new[] { "sarif" }, ".sarif"),
+        (ReportFormat.Json, new[] { "json" }, ".json")
+    };
+
+    public static ReportFormat? TryParseAlias(string alias)
+    {
+        string lower = alias.ToLowerInvariant();
+        foreach ((ReportFormat format, string[] aliases, _) in Entries)
+            if (Array.IndexOf(aliases, lower) >= 0)
+                return format;
+        return null;
+    }
+
+    public static ReportFormat FromExtension(string? path)
+    {
+        if (path is null) return ReportFormat.Text;
+
+        string ext = Path.GetExtension(path).ToLowerInvariant();
+        foreach ((ReportFormat format, _, string? extension) in Entries)
+            if (extension == ext)
+                return format;
+        return ReportFormat.Text;
+    }
+}
+
 public sealed class Options
 {
     public required string InputPath { get; init; }
@@ -74,15 +108,33 @@ public sealed class Options
         bool ignoreCase = false;
         bool exitZero = false;
 
+        bool endOfOptions = false;
+
         for (int i = 0; i < args.Length; i++)
         {
             string arg = args[i];
+
+            if (endOfOptions)
+            {
+                if (input is not null)
+                {
+                    error = "ожидается ровно один входной файл";
+                    return false;
+                }
+                input = arg;
+                continue;
+            }
+
             switch (arg)
             {
                 case "-h":
                 case "--help":
                     error = null;
                     return false;
+
+                case "--":
+                    endOfOptions = true;
+                    break;
 
                 case "-o":
                 case "--output":
@@ -92,13 +144,7 @@ public sealed class Options
                 case "-f":
                 case "--format":
                     if (!TryTakeValue(args, ref i, arg, out string? rawFormat, out error)) return false;
-                    format = rawFormat!.ToLowerInvariant() switch
-                    {
-                        "text" or "txt" => ReportFormat.Text,
-                        "sarif" => ReportFormat.Sarif,
-                        "json" => ReportFormat.Json,
-                        _ => null
-                    };
+                    format = ReportFormatCatalog.TryParseAlias(rawFormat!);
                     if (format is null)
                     {
                         error = $"неизвестный формат отчёта: {rawFormat}";
@@ -107,7 +153,7 @@ public sealed class Options
                     break;
 
                 case "--min-lines":
-                    if (!TryTakeInt(args, ref i, arg, 2, out minLines, out error)) return false;
+                    if (!TryTakeInt(args, ref i, arg, 3, out minLines, out error)) return false;
                     break;
 
                 case "--max-lines":
@@ -162,7 +208,7 @@ public sealed class Options
             return false;
         }
 
-        format ??= InferFormat(output);
+        format ??= ReportFormatCatalog.FromExtension(output);
 
         options = new Options
         {
@@ -178,16 +224,6 @@ public sealed class Options
             ExitZero = exitZero
         };
         return true;
-    }
-
-    private static ReportFormat InferFormat(string? outputPath)
-    {
-        if (outputPath is null) return ReportFormat.Text;
-
-        string ext = Path.GetExtension(outputPath).ToLowerInvariant();
-        if (ext is ".sarif") return ReportFormat.Sarif;
-        if (ext is ".json") return ReportFormat.Json;
-        return ReportFormat.Text;
     }
 
     private static bool TryTakeValue(string[] args, ref int i, string name, out string? value, out string? error)

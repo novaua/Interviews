@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="CopyPasteDetector/CopyPasteDetector.csproj" />
+  <Project Path="CopyDetectorTests/CopyDetectorTests.csproj" />
 </Solution>

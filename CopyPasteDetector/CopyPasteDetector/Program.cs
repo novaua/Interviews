@@ -31,12 +31,7 @@ try
     IReadOnlyList<CloneClass> classes = new CloneDetector(document, options).Detect();
     var report = new Report(document, classes, options);
 
-    IReportWriter writer = options.Format switch
-    {
-        ReportFormat.Sarif => new SarifReportWriter(),
-        ReportFormat.Json => new JsonReportWriter(),
-        _ => new TextReportWriter()
-    };
+    IReportWriter writer = ReportWriterFactory.Create(options.Format);
 
     if (options.OutputPath is null)
     {
@@ -44,6 +39,12 @@ try
     }
     else
     {
+        if (OutputPathGuard.ConflictsWithInput(options.InputPath, options.OutputPath))
+        {
+            Console.Error.WriteLine("duplines: --output совпадает со входным файлом, отчёт бы затёр исходник");
+            return 2;
+        }
+
         string? directory = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath));
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);

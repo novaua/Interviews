@@ -87,7 +87,6 @@ public sealed class SourceDocument
     {
         string t = normalizedLine.Trim();
         if (t.Length == 0) return true;
-        if (t.Length < 3) return true;
 
         foreach (char c in t)
             if (char.IsLetterOrDigit(c))

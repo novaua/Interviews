@@ -26,6 +26,9 @@ public sealed class CloneClass
     /// <summary>Сколько строк можно было бы убрать, оставив одну копию.</summary>
     public int RedundantLines => (Occurrences - 1) * Length;
 
+    /// <summary>1-based диапазон строк для вхождения, начинающегося с нулевого индекса <paramref name="start"/>.</summary>
+    public (int StartLine, int EndLine) LineRangeFor(int start) => (start + 1, start + Length);
+
     /// <summary>Строки блока как в файле.</summary>
     public IEnumerable<string> BlockLines(SourceDocument doc)
     {

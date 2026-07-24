@@ -1,8 +1,33 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using DupLines;
+
 namespace DupLines.Reporting;
 
 public interface IReportWriter
 {
     void Write(TextWriter output, Report report);
+}
+
+/// <summary>Общие настройки JSON-сериализации для JsonReportWriter и SarifReportWriter.</summary>
+internal static class ReportJson
+{
+    public static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+}
+
+public static class ReportWriterFactory
+{
+    public static IReportWriter Create(ReportFormat format) => format switch
+    {
+        ReportFormat.Sarif => new SarifReportWriter(),
+        ReportFormat.Json => new JsonReportWriter(),
+        _ => new TextReportWriter()
+    };
 }
 
 public sealed class TextReportWriter : IReportWriter
@@ -30,7 +55,10 @@ public sealed class TextReportWriter : IReportWriter
                              $"— избыточно {clone.RedundantLines} строк");
 
             foreach (int start in clone.Starts)
-                output.WriteLine($"    {doc.Path}:{start + 1}-{start + clone.Length}");
+            {
+                (int startLine, int endLine) = clone.LineRangeFor(start);
+                output.WriteLine($"    {doc.Path}:{startLine}-{endLine}");
+            }
 
             int preview = Math.Min(report.Options.Preview, clone.Length);
             for (int i = 0; i < preview; i++)
@@ -45,8 +73,9 @@ public sealed class TextReportWriter : IReportWriter
         output.WriteLine(new string('-', 60));
         output.WriteLine($"Классов клонов:      {report.Classes.Count}");
         output.WriteLine($"Всего вхождений:     {report.TotalOccurrences}");
+        string ratioText = (report.DuplicationRatio * 100).ToString("F1", CultureInfo.InvariantCulture);
         output.WriteLine($"Строк в дубликатах:  {report.DuplicatedLines} из {doc.LineCount} " +
-                         $"({report.DuplicationRatio * 100:F1}%)");
+                         $"({ratioText}%)");
         output.WriteLine($"Избыточных строк:    {report.RedundantLines}");
     }
 }

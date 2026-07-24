@@ -1,4 +1,3 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace DupLines.Reporting;
@@ -14,16 +13,10 @@ public sealed class SarifReportWriter : IReportWriter
     private const string RuleId = "DUP001";
     private const int MaxLocationsPerResult = 64;
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
-
     public void Write(TextWriter output, Report report)
     {
         SourceDocument doc = report.Document;
-        string artifactUri = ToArtifactUri(doc.Path);
+        string artifactUri = ArtifactUri.For(doc.Path);
 
         var results = new List<object>(report.Classes.Count);
 
@@ -36,11 +29,12 @@ public sealed class SarifReportWriter : IReportWriter
             {
                 if (emitted >= MaxLocationsPerResult) break;
 
+                (int startLine, int endLine) = clone.LineRangeFor(start);
                 var region = new Dictionary<string, object?>
                 {
-                    ["startLine"] = start + 1,
+                    ["startLine"] = startLine,
                     ["startColumn"] = 1,
-                    ["endLine"] = start + clone.Length
+                    ["endLine"] = endLine
                 };
 
                 // Сниппет прикладываем только к первому вхождению: содержимое одно и то же,
@@ -170,7 +164,7 @@ public sealed class SarifReportWriter : IReportWriter
             }
         };
 
-        output.Write(JsonSerializer.Serialize(sarif, JsonOptions));
+        output.Write(JsonSerializer.Serialize(sarif, ReportJson.Options));
         output.WriteLine();
     }
 
@@ -185,18 +179,6 @@ public sealed class SarifReportWriter : IReportWriter
 
         return $"Block of {clone.Length} lines is duplicated {clone.Occurrences} times " +
                $"(lines {list}); {clone.RedundantLines} redundant lines.";
-    }
-
-    /// <summary>Относительный путь с прямыми слэшами — то, что ожидает GitHub Code Scanning.</summary>
-    private static string ToArtifactUri(string path)
-    {
-        string full = Path.GetFullPath(path);
-        string relative = Path.GetRelativePath(Directory.GetCurrentDirectory(), full);
-
-        if (relative.StartsWith("..", StringComparison.Ordinal))
-            return new Uri(full).AbsoluteUri;
-
-        return relative.Replace('\\', '/');
     }
 
     private static string? LanguageOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch

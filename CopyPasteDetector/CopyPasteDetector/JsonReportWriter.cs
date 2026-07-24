@@ -1,4 +1,3 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace DupLines.Reporting;
@@ -6,12 +5,6 @@ namespace DupLines.Reporting;
 /// <summary>Плоский JSON без обвязки SARIF — когда отчёт разбирает свой же скрипт.</summary>
 public sealed class JsonReportWriter : IReportWriter
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
-
     public void Write(TextWriter output, Report report)
     {
         SourceDocument doc = report.Document;
@@ -38,16 +31,20 @@ public sealed class JsonReportWriter : IReportWriter
                 ["lines"] = c.Length,
                 ["occurrences"] = c.Occurrences,
                 ["redundantLines"] = c.RedundantLines,
-                ["ranges"] = c.Starts.Select(s => new Dictionary<string, object?>
+                ["ranges"] = c.Starts.Select(s =>
                 {
-                    ["startLine"] = s + 1,
-                    ["endLine"] = s + c.Length
+                    (int startLine, int endLine) = c.LineRangeFor(s);
+                    return new Dictionary<string, object?>
+                    {
+                        ["startLine"] = startLine,
+                        ["endLine"] = endLine
+                    };
                 }).ToArray(),
                 ["block"] = c.BlockLines(doc).ToArray()
             }).ToArray()
         };
 
-        output.Write(JsonSerializer.Serialize(payload, JsonOptions));
+        output.Write(JsonSerializer.Serialize(payload, ReportJson.Options));
         output.WriteLine();
     }
 }
