@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vitaly German. Licensed under the MIT License.
+
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;

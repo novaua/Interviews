@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vitaly German. Licensed under the MIT License.
+
 using System.Globalization;
 using DupLines;
 using DupLines.Reporting;

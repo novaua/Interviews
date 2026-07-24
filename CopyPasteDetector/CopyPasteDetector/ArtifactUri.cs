@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Vitaly German. Licensed under the MIT License.
+
 namespace DupLines.Reporting;
 
 /// <summary>Builds a SARIF artifactLocation.uri: a relative path, or a file:// URI as fallback.</summary>
