@@ -91,6 +91,25 @@ nothing. Lines 3 and 10 differ, so the block cannot grow further.
   copy-paste by any reasonable definition; the adjacency-only reading would make
   the tool useless.
 
+### Relation to known problems
+
+This is LeetCode 1044, *Longest Duplicate Substring*, generalized along two axes:
+characters become lines, and "return one longest repeat" becomes "return all
+maximal repeats, grouped by class".
+
+The second generalization is the substantive one. When the answer is a single
+scalar you can binary-search the block length and Rabin-Karp each candidate,
+because "a repeat of length `>= L` exists" is monotonic in `L`. Asking for every
+maximal block at every length removes that monotonicity, which is what forces
+either a suffix array with left-diverse LCP intervals or the group-partitioning
+used here.
+
+Note that 1044 permits overlapping occurrences; constraint 5 above does not.
+
+Closest relatives: 1062 *Longest Repeating Substring* (same problem, length
+only) and 187 *Repeated DNA Sequences*, which does report all repeats, but only
+for a fixed window length of 10.
+
 ### Follow-ups
 
 Natural extensions, none of which change the core algorithm:
