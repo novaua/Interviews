@@ -29,7 +29,7 @@ if (!Options.TryParse(args, out var options, out var error))
 
 try
 {
-    var document = SourceDocument.Load(options.InputPath, options);
+    var document = await SourceDocument.LoadAsync(options.InputPath, options);
     var classes = new CloneDetector(document, options).Detect();
     var report = new Report(document, classes, options);
 
@@ -37,7 +37,7 @@ try
 
     if (options.OutputPath is null)
     {
-        writer.Write(Console.Out, report);
+        await writer.WriteAsync(Console.Out, report);
     }
     else
     {
@@ -51,8 +51,8 @@ try
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
-        using var stream = new StreamWriter(options.OutputPath, false, new UTF8Encoding(false));
-        writer.Write(stream, report);
+        await using var stream = new StreamWriter(options.OutputPath, false, new UTF8Encoding(false));
+        await writer.WriteAsync(stream, report);
 
         Console.Error.WriteLine(
             $"duplines: {classes.Count} clone class(es), report written to {options.OutputPath}");

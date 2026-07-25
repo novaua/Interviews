@@ -9,7 +9,7 @@ namespace DupLines.Reporting;
 
 public interface IReportWriter
 {
-    void Write(TextWriter output, Report report);
+    Task WriteAsync(TextWriter output, Report report);
 }
 
 /// <summary>Shared JSON serialization settings for JsonReportWriter and SarifReportWriter.</summary>
@@ -34,18 +34,18 @@ public static class ReportWriterFactory
 
 public sealed class TextReportWriter : IReportWriter
 {
-    public void Write(TextWriter output, Report report)
+    public async Task WriteAsync(TextWriter output, Report report)
     {
         var doc = report.Document;
 
-        output.WriteLine($"{Report.ToolName} {Report.ToolVersion} — {doc.Path}");
-        output.WriteLine($"{doc.LineCount} lines, {doc.DistinctLines} distinct; " +
+        await output.WriteLineAsync($"{Report.ToolName} {Report.ToolVersion} — {doc.Path}");
+        await output.WriteLineAsync($"{doc.LineCount} lines, {doc.DistinctLines} distinct; " +
                          $"block threshold {report.Options.MinLines} lines");
-        output.WriteLine();
+        await output.WriteLineAsync();
 
         if (report.Classes.Count == 0)
         {
-            output.WriteLine("No duplicates found.");
+            await output.WriteLineAsync("No duplicates found.");
             return;
         }
 
@@ -53,31 +53,31 @@ public sealed class TextReportWriter : IReportWriter
         foreach (var clone in report.Classes)
         {
             index++;
-            output.WriteLine($"[{index}] {clone.Length} lines × {clone.Occurrences} occurrences " +
+            await output.WriteLineAsync($"[{index}] {clone.Length} lines × {clone.Occurrences} occurrences " +
                              $"— {clone.RedundantLines} redundant lines");
 
             foreach (var start in clone.Starts)
             {
                 (var startLine, var endLine) = clone.LineRangeFor(start);
-                output.WriteLine($"    {doc.Path}:{startLine}-{endLine}");
+                await output.WriteLineAsync($"    {doc.Path}:{startLine}-{endLine}");
             }
 
             var preview = Math.Min(report.Options.Preview, clone.Length);
             for (var i = 0; i < preview; i++)
-                output.WriteLine($"    │ {doc.RawLines[clone.Starts[0] + i]}");
+                await output.WriteLineAsync($"    │ {doc.RawLines[clone.Starts[0] + i]}");
 
             if (clone.Length > preview)
-                output.WriteLine($"    └ … {clone.Length - preview} more lines");
+                await output.WriteLineAsync($"    └ … {clone.Length - preview} more lines");
 
-            output.WriteLine();
+            await output.WriteLineAsync();
         }
 
-        output.WriteLine(new string('-', 60));
-        output.WriteLine($"Clone classes:       {report.Classes.Count}");
-        output.WriteLine($"Total occurrences:   {report.TotalOccurrences}");
+        await output.WriteLineAsync(new string('-', 60));
+        await output.WriteLineAsync($"Clone classes:       {report.Classes.Count}");
+        await output.WriteLineAsync($"Total occurrences:   {report.TotalOccurrences}");
         var ratioText = (report.DuplicationRatio * 100).ToString("F1", CultureInfo.InvariantCulture);
-        output.WriteLine($"Duplicated lines:    {report.DuplicatedLines} of {doc.LineCount} " +
+        await output.WriteLineAsync($"Duplicated lines:    {report.DuplicatedLines} of {doc.LineCount} " +
                          $"({ratioText}%)");
-        output.WriteLine($"Redundant lines:     {report.RedundantLines}");
+        await output.WriteLineAsync($"Redundant lines:     {report.RedundantLines}");
     }
 }

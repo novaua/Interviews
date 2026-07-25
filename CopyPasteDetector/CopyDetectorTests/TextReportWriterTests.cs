@@ -9,21 +9,21 @@ namespace CopyDetectorTests;
 public class TextReportWriterTests
 {
     [Test]
-    public void Write_FormatsDuplicationRatioWithInvariantCulture()
+    public async Task Write_FormatsDuplicationRatioWithInvariantCulture()
     {
         using var file = TempFile.Write("A\nB\nC\nD\nA\nB\nC\nE\n");
         var original = Thread.CurrentThread.CurrentCulture;
         try
         {
             var options = new Options { InputPath = file.Path };
-            var document = SourceDocument.Load(file.Path, options);
+            var document = await SourceDocument.LoadAsync(file.Path, options);
             var classes = new CloneDetector(document, options).Detect();
             var report = new Report(document, classes, options);
 
             Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("ru-RU");
 
             var sw = new StringWriter();
-            new TextReportWriter().Write(sw, report);
+            await new TextReportWriter().WriteAsync(sw, report);
             var text = sw.ToString();
 
             Assert.That(text, Does.Contain("75.0%"));

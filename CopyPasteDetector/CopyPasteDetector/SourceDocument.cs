@@ -43,13 +43,13 @@ public sealed class SourceDocument
 
     public int LineCount => Ids.Length;
 
-    public static SourceDocument Load(string path, Options options)
+    public static async Task<SourceDocument> LoadAsync(string path, Options options)
     {
         if (!File.Exists(path))
             throw new FileNotFoundException($"file not found: {path}");
 
-        // ReadAllLines handles both \n and \r\n — line-ending normalization is free.
-        var rawLines = File.ReadAllLines(path);
+        // ReadAllLinesAsync handles both \n and \r\n — line-ending normalization is free.
+        var rawLines = await File.ReadAllLinesAsync(path);
 
         var n = rawLines.Length;
         var normalized = new string[n];

@@ -7,7 +7,7 @@ namespace DupLines.Reporting;
 /// <summary>Flat JSON without SARIF's wrapping — for when the report is parsed by your own script.</summary>
 public sealed class JsonReportWriter : IReportWriter
 {
-    public void Write(TextWriter output, Report report)
+    public async Task WriteAsync(TextWriter output, Report report)
     {
         var doc = report.Document;
 
@@ -46,7 +46,7 @@ public sealed class JsonReportWriter : IReportWriter
             }).ToArray()
         };
 
-        output.Write(JsonSerializer.Serialize(payload, ReportJson.Options));
-        output.WriteLine();
+        await output.WriteAsync(JsonSerializer.Serialize(payload, ReportJson.Options));
+        await output.WriteLineAsync();
     }
 }

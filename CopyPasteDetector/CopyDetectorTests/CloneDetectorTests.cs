@@ -7,14 +7,14 @@ namespace CopyDetectorTests;
 public class CloneDetectorTests
 {
     [Test]
-    public void Detect_FindsDuplicateBlockMadeOfShortLines()
+    public async Task Detect_FindsDuplicateBlockMadeOfShortLines()
     {
         // Regression test: a block of single-character lines must not be treated as
         // "trivial noise" just because each line is short — only lines with no
         // letters/digits at all are noise.
         using var file = TempFile.Write("A\nB\nC\nD\nA\nB\nC\nE\n");
         var options = new Options { InputPath = file.Path };
-        var document = SourceDocument.Load(file.Path, options);
+        var document = await SourceDocument.LoadAsync(file.Path, options);
 
         var classes = new CloneDetector(document, options).Detect();
 
@@ -24,13 +24,13 @@ public class CloneDetectorTests
     }
 
     [Test]
-    public void Detect_StillIgnoresPurePunctuationBlocksByDefault()
+    public async Task Detect_StillIgnoresPurePunctuationBlocksByDefault()
     {
         // The noise filter itself (no letters/digits at all) must still work after
         // removing the overly broad "length < 3" short-circuit.
         using var file = TempFile.Write("}\n);\n\nX\n}\n);\n\nY\n");
         var options = new Options { InputPath = file.Path };
-        var document = SourceDocument.Load(file.Path, options);
+        var document = await SourceDocument.LoadAsync(file.Path, options);
 
         var classes = new CloneDetector(document, options).Detect();
 
@@ -38,11 +38,11 @@ public class CloneDetectorTests
     }
 
     [Test]
-    public void Detect_KeepTrivialIncludesPunctuationOnlyBlocks()
+    public async Task Detect_KeepTrivialIncludesPunctuationOnlyBlocks()
     {
         using var file = TempFile.Write("}\n);\n\nX\n}\n);\n\nY\n");
         var options = new Options { InputPath = file.Path, KeepTrivial = true };
-        var document = SourceDocument.Load(file.Path, options);
+        var document = await SourceDocument.LoadAsync(file.Path, options);
 
         var classes = new CloneDetector(document, options).Detect();
 

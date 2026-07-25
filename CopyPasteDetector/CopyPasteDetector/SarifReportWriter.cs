@@ -15,7 +15,7 @@ public sealed class SarifReportWriter : IReportWriter
     private const string RuleId = "DUP001";
     private const int MaxLocationsPerResult = 64;
 
-    public void Write(TextWriter output, Report report)
+    public async Task WriteAsync(TextWriter output, Report report)
     {
         var doc = report.Document;
         var artifactUri = ArtifactUri.For(doc.Path);
@@ -166,8 +166,8 @@ public sealed class SarifReportWriter : IReportWriter
             }
         };
 
-        output.Write(JsonSerializer.Serialize(sarif, ReportJson.Options));
-        output.WriteLine();
+        await output.WriteAsync(JsonSerializer.Serialize(sarif, ReportJson.Options));
+        await output.WriteLineAsync();
     }
 
     private static string BuildMessage(CloneClass clone, SourceDocument doc)

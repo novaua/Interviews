@@ -3,6 +3,7 @@
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path="CLAUDE.md" />
+    <File Path="NuGet.Config" />
     <File Path="README.md" />
   </Folder>
   <Project Path="CopyDetectorTests/CopyDetectorTests.csproj" />

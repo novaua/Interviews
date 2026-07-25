@@ -33,7 +33,7 @@ used as a CI step without extra wrapping.
 
 Pipeline, one file → one report, wired together in `Program.cs`:
 
-1. **`SourceDocument.Load`** (`SourceDocument.cs`) reads the file and interns each
+1. **`SourceDocument.LoadAsync`** (`SourceDocument.cs`) reads the file and interns each
    line (after normalization — trailing whitespace always stripped, plus optional
    `--ignore-indent`/`--ignore-case`) into an `int[] Ids`. From this point on the
    algorithm never looks at text again — line comparison is `int` equality, O(1).
@@ -60,7 +60,7 @@ Pipeline, one file → one report, wired together in `Program.cs`:
    duplication ratio, redundant lines).
 
 4. **Report writers** (`TextReportWriter.cs`, `JsonReportWriter.cs`,
-   `SarifReportWriter.cs`) all implement `IReportWriter.Write(TextWriter, Report)`
+   `SarifReportWriter.cs`) all implement `IReportWriter.WriteAsync(TextWriter, Report)`
    and are selected in `Program.cs` based on `Options.Format` (explicit `-f`, else
    inferred from `--output`'s extension, else text). SARIF output caps at 64
    locations per result and attaches a SHA-256 fingerprint of the normalized
