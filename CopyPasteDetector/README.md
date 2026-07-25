@@ -1,4 +1,4 @@
-# duplines
+# Copy paste detector for a source code and a text file.
 
 Finds exact ("as-is") duplicated blocks of lines in a file (type-1 clones) and
 reports them as SARIF 2.1.0, JSON, or plain text to the console.
