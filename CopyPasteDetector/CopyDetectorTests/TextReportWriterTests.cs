@@ -20,6 +20,8 @@ public class TextReportWriterTests
             var classes = new CloneDetector(document, options).Detect();
             var report = new Report(document, classes, options);
 
+            // Any comma-decimal culture works here; ru-RU is used as a deterministic,
+            // language-neutral stand-in — the point is CurrentCulture must not leak in.
             Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("ru-RU");
 
             var sw = new StringWriter();
